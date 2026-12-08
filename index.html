@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tus horas</title>
 <meta name="theme-color" content="#174f4c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23174f4c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3Eh%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tus horas">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +33,7 @@ header p{margin:4px 0 0;opacity:.8;font-size:15px}
 @media(min-width:860px){.wrap{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}.ed{position:sticky;top:16px}}
 .card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px #0005}
 .ed .when{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.ed .when b{font-size:18px;text-transform:capitalize}
+.ed .when b{font-size:18px}
 .link{color:var(--teal);font-weight:800;padding:10px 4px;min-height:44px}
 .dial{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:8px;margin:14px 0 6px}
 .dial button{height:64px;border-radius:50%;background:var(--teal);color:#fff;font-size:32px;font-weight:800;line-height:1}
@@ -136,7 +139,7 @@ function clean(v){v=Number(String(v).replace(',','.'));if(!isFinite(v)||v<0)v=0;
 
 function renderEditor(){
   const d=parse(sel),h=hours[sel]||0;
-  $('selDate').textContent=sel===todayK?'Hoy, '+longDate.format(d):longDate.format(d);
+  const ld=longDate.format(d);$('selDate').textContent=sel===todayK?'Hoy, '+ld:ld.charAt(0).toUpperCase()+ld.slice(1);
   $('goToday').hidden=sel===todayK;
   if(document.activeElement!==$('hours'))$('hours').value=h;
   $('dayPay').textContent=eur.format(h*rate);
@@ -196,6 +199,7 @@ $('csv').onclick=()=>{const ks=Object.keys(hours).sort();const rows=['Fecha;Día
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.hours!=='object')throw 0;let n=0;for(const k in d.hours){if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const v=clean(d.hours[k]);if(v){hours[k]=v;n++}}}if(d.rate>0)rate=clean(d.rate);cache();render();msg('Copia cargada: '+n+' días con horas.')}catch(err){msg('Ese archivo no es una copia de Tus horas.')}e.target.value=''};
 window.addEventListener('storage',e=>{if(e.key==='horas-cuidadora'){try{const c=JSON.parse(e.newValue);hours=c.hours||{};if(c.rate>0)rate=c.rate;render()}catch(x){}}});
 }
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
