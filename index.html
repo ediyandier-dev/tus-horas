@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tus horas</title>
+<meta name="theme-color" content="#174f4c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23174f4c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3Eh%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tus horas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cercano y tranquilo, como una libreta de casa bien llevada.
+   IDEA: la libreta de horas pegada en la nevera: un marcador grande para hoy y debajo las hojas del mes.
+   PICTURE: el marcador de hoy, con la hora enorme y el importe al lado.
+   COLOUR and TYPE: verde azulado profundo de base, papel blanco, acento coral para el dinero. Nunito redondeada.
+   LAYOUT: una columna para móvil; en pantalla ancha, marcador a la izquierda y lista del mes a la derecha. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0e1817);--card:light-dark(#fff,#162423);--ink:light-dark(#14211f,#e7f0ee);--soft:light-dark(#5b6b68,#9db2ae);--line:light-dark(#dde7e5,#263937);--teal:light-dark(#1f6f6b,#3fb3a9);--deep:light-dark(#174f4c,#0b2624);--coral:light-dark(#d9534f,#ff8a7a);--we:light-dark(#f3f6f5,#132120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:10px}
+header{background:var(--deep);color:#fff;padding:20px max(5vw,16px) 72px}
+header h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;opacity:.8;font-size:15px}
+.wrap{max-width:1100px;margin:-56px auto 0;padding:0 max(4vw,12px) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}.ed{position:sticky;top:16px}}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px #0005}
+.ed .when{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ed .when b{font-size:18px;text-transform:capitalize}
+.link{color:var(--teal);font-weight:800;padding:10px 4px;min-height:44px}
+.dial{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:8px;margin:14px 0 6px}
+.dial button{height:64px;border-radius:50%;background:var(--teal);color:#fff;font-size:32px;font-weight:800;line-height:1}
+.dial button:active{transform:scale(.94)}
+.big{text-align:center}
+.big input{width:100%;text-align:center;font-size:clamp(56px,16vw,76px);font-weight:800;border:0;background:none;line-height:1;padding:0;-moz-appearance:textfield}
+.big input::-webkit-outer-spin-button,.big input::-webkit-inner-spin-button{-webkit-appearance:none}
+.big small{display:block;color:var(--soft);font-size:14px}
+.pay{text-align:center;font-size:22px;font-weight:800;color:var(--coral);margin:4px 0 12px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{min-height:44px;min-width:52px;padding:0 14px;border-radius:999px;border:2px solid var(--line);font-weight:600}
+.chips button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.saved{text-align:center;color:var(--soft);font-size:13px;min-height:20px;margin-top:10px}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.rate label{font-weight:600}
+.rate input{width:110px;min-height:44px;font-size:16px;text-align:right;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mhead h2{margin:0;font-size:22px;text-transform:capitalize;text-align:center;flex:1}
+.nav{width:44px;height:44px;border-radius:50%;background:var(--bg);font-size:22px;font-weight:800;color:var(--teal)}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tot div{background:var(--bg);border-radius:14px;padding:12px}
+.tot span{display:block;font-size:13px;color:var(--soft)}
+.tot strong{font-size:clamp(22px,6vw,30px);font-weight:800;white-space:nowrap}
+.tot .money strong{color:var(--coral)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{font-size:12px;color:var(--soft);text-align:center;font-weight:600;padding-bottom:2px}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:3px 0;border-radius:10px;background:var(--bg);line-height:1.15}
+.day .n{font-size:12px;color:var(--soft)}
+.day .h{font-size:14px;font-weight:800;white-space:nowrap}
+.day.has{background:light-dark(#e3f1ef,#1d3634)}
+.day.has .h{color:var(--teal)}
+.day.sel{outline:2px solid var(--coral);outline-offset:-2px}
+.day.today .n{color:var(--coral);font-weight:800}
+.wks{margin-top:12px;border-top:1px solid var(--line)}
+.wk{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;font-size:14px;border-bottom:1px solid var(--line)}
+.wk span{color:var(--soft)}.wk b{white-space:nowrap}.wk b em{font-style:normal;color:var(--coral)}
+.copy{width:100%;min-height:48px;margin-top:14px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
+.bk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.bk summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px;display:flex;align-items:center}
+.bk p{font-size:14px;color:var(--soft);margin:4px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button,.row label{flex:1 1 140px;min-height:44px;border-radius:12px;border:2px solid var(--teal);color:var(--teal);font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 10px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tus horas</h1>
+  <p>Apunta las horas de cada día. El pago se calcula solo.</p>
+</header>
+<main class="wrap">
+  <section class="card ed" aria-label="Apuntar horas">
+    <div class="when"><b id="selDate">Hoy</b><button class="link" id="goToday" hidden>Ir a hoy</button></div>
+    <div class="dial">
+      <button id="minus" aria-label="Restar media hora">−</button>
+      <div class="big"><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="0" aria-label="Horas del día"><small>horas</small></div>
+      <button id="plus" aria-label="Sumar media hora">+</button>
+    </div>
+    <div class="pay" id="dayPay">0,00 €</div>
+    <div class="chips" id="chips"></div>
+    <div class="saved" id="saved" aria-live="polite"></div>
+    <div class="rate"><label for="rate">Precio por hora</label><input id="rate" type="number" inputmode="decimal" min="0" step="0.5" value="5"></div>
+  </section>
+  <section class="card" aria-label="Resumen del mes">
+    <div class="mhead"><button class="nav" id="prev" aria-label="Mes anterior">‹</button><h2 id="mName">Mes</h2><button class="nav" id="next" aria-label="Mes siguiente">›</button></div>
+    <div class="tot"><div><span>Horas del mes</span><strong id="mHours">0</strong></div><div class="money"><span>A pagar este mes</span><strong id="mPay">0,00 €</strong></div></div>
+    <div id="weeks"></div>
+    <button class="copy" id="copy">Copiar resumen del mes</button>
+    <p class="note" id="status">Tus horas se guardan en este móvil.</p>
+    <details class="bk"><summary>Copia de seguridad y Excel</summary>
+      <p>Las horas se guardan en este navegador. Haz una copia de vez en cuando por si cambias de móvil o borras datos.</p>
+      <div class="row">
+        <button id="exp">Descargar copia</button>
+        <label>Cargar copia<input id="imp" type="file" accept=".json,application/json" hidden></label>
+        <button id="csv">Descargar para Excel</button>
+      </div>
+      <p id="bkMsg" aria-live="polite"></p>
+    </details>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+const num=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+const fmtH=h=>num.format(h)+' h';
+const dayName=new Intl.DateTimeFormat('es-ES',{weekday:'short'});
+const longDate=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const monthName=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'});
+const todayK=key(new Date());
+
+let hours={}, rate=5, sel=todayK, view=new Date();
+view=new Date(view.getFullYear(),view.getMonth(),1);
+
+try{const c=JSON.parse(localStorage.getItem('horas-cuidadora')||'null');if(c){hours=c.hours||{};if(c.rate>0)rate=c.rate}}catch(e){}
+const cache=()=>{try{localStorage.setItem('horas-cuidadora',JSON.stringify({hours,rate}))}catch(e){}};
+
+function clean(v){v=Number(String(v).replace(',','.'));if(!isFinite(v)||v<0)v=0;if(v>24)v=24;return Math.round(v*100)/100}
+
+function renderEditor(){
+  const d=parse(sel),h=hours[sel]||0;
+  $('selDate').textContent=sel===todayK?'Hoy, '+longDate.format(d):longDate.format(d);
+  $('goToday').hidden=sel===todayK;
+  if(document.activeElement!==$('hours'))$('hours').value=h;
+  $('dayPay').textContent=eur.format(h*rate);
+  $('chips').innerHTML=[1,2,3,4,5,6,8].map(n=>`<button data-h="${n}" class="${h===n?'on':''}">${n} h</button>`).join('')+`<button data-h="0">Borrar</button>`;
+  if(document.activeElement!==$('rate'))$('rate').value=rate;
+}
+
+function renderMonth(){
+  const y=view.getFullYear(),m=view.getMonth(),nd=new Date(y,m+1,0).getDate();
+  $('mName').textContent=monthName.format(view);
+  let tot=0,weeks=[],cur=null;
+  for(let i=1;i<=nd;i++){
+    const d=new Date(y,m,i),k=key(d),h=hours[k]||0;tot+=h;
+    if(!cur||d.getDay()===1){cur={from:i,to:i,h:0,days:[]};weeks.push(cur)}
+    cur.to=i;cur.h+=h;cur.days.push({d,k,h});
+  }
+  $('mHours').textContent=fmtH(tot);
+  $('mPay').textContent=eur.format(tot*rate);
+  const lead=(new Date(y,m,1).getDay()+6)%7;
+  $('weeks').innerHTML=`<div class="cal">`+['L','M','X','J','V','S','D'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(lead)+
+    weeks.flatMap(w=>w.days).map(x=>`<button class="day${x.h?' has':''}${x.k===sel?' sel':''}${x.k===todayK?' today':''}" data-k="${x.k}" aria-label="${x.d.getDate()}: ${x.h?fmtH(x.h):'sin horas'}"><span class="n">${x.d.getDate()}</span><span class="h">${x.h?num.format(x.h):'·'}</span></button>`).join('')+
+    `</div><div class="wks">`+weeks.map(w=>`<div class="wk"><span>Semana ${w.from}–${w.to}</span><b>${fmtH(w.h)} · <em>${eur.format(w.h*rate)}</em></b></div>`).join('')+`</div>`;
+}
+const render=()=>{renderEditor();renderMonth()};
+
+function setHours(k,v){
+  v=clean(v);
+  if(v)hours[k]=v;else delete hours[k];
+  cache();render();$('saved').textContent='Guardado ✓';
+}
+function setRate(v){v=clean(v);if(!v)return;rate=v;cache();render()}
+
+$('plus').onclick=()=>setHours(sel,(hours[sel]||0)+0.5);
+$('minus').onclick=()=>setHours(sel,(hours[sel]||0)-0.5);
+$('hours').addEventListener('input',e=>setHours(sel,e.target.value));
+$('hours').addEventListener('blur',renderEditor);
+$('rate').addEventListener('input',e=>setRate(e.target.value));
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)setHours(sel,Number(b.dataset.h))};
+$('weeks').onclick=e=>{const b=e.target.closest('.day');if(!b)return;sel=b.dataset.k;render();if(matchMedia('(max-width:859px)').matches)window.scrollTo({top:0,behavior:'smooth'})};
+$('goToday').onclick=()=>{sel=todayK;const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);render()};
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderMonth()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderMonth()};
+$('copy').onclick=async()=>{
+  const y=view.getFullYear(),m=view.getMonth(),nd=new Date(y,m+1,0).getDate();let lines=[],tot=0;
+  for(let i=1;i<=nd;i++){const d=new Date(y,m,i),h=hours[key(d)]||0;if(h){tot+=h;lines.push(`${dayName.format(d)} ${i}: ${fmtH(h)} = ${eur.format(h*rate)}`)}}
+  const txt=`Tus horas · ${monthName.format(view)}\n${lines.join('\n')||'Sin horas apuntadas'}\n\nTotal: ${fmtH(tot)} × ${eur.format(rate)} = ${eur.format(tot*rate)}`;
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copiado ✓'}catch(e){$('copy').textContent='No se pudo copiar'}
+  setTimeout(()=>$('copy').textContent='Copiar resumen del mes',2000);
+};
+
+render();
+
+const dl=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+const msg=t=>{$('bkMsg').textContent=t};
+$('exp').onclick=()=>{dl('tus-horas-copia-'+todayK+'.json',JSON.stringify({app:'tus-horas',v:1,rate,hours},null,1),'application/json');msg('Copia descargada. Guárdala en tu nube o mándatela por WhatsApp.')};
+$('csv').onclick=()=>{const ks=Object.keys(hours).sort();const rows=['Fecha;Día;Horas;Importe (€)'].concat(ks.map(k=>{const d=parse(k),h=hours[k];return [pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),dayName.format(d),String(h).replace('.',','),(h*rate).toFixed(2).replace('.',',')].join(';')}));dl('tus-horas-'+todayK+'.csv','\ufeff'+rows.join('\r\n'),'text/csv');msg('Archivo para Excel descargado.')};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.hours!=='object')throw 0;let n=0;for(const k in d.hours){if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const v=clean(d.hours[k]);if(v){hours[k]=v;n++}}}if(d.rate>0)rate=clean(d.rate);cache();render();msg('Copia cargada: '+n+' días con horas.')}catch(err){msg('Ese archivo no es una copia de Tus horas.')}e.target.value=''};
+window.addEventListener('storage',e=>{if(e.key==='horas-cuidadora'){try{const c=JSON.parse(e.newValue);hours=c.hours||{};if(c.rate>0)rate=c.rate;render()}catch(x){}}});
+}
+</script>
+</body>
+</html>
